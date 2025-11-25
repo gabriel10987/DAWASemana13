@@ -1,0 +1,119 @@
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Películas</h2>
+  
+    <!-- Campo de búsqueda para filtrar películas -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-6">
+            <input type="text" class="form-control" placeholder="Buscar película..." [(ngModel)]="searchTerm" (input)="filterItems()">
+        </div>
+    </div>
+  
+    <!-- Controles de ordenamiento -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-6 d-flex align-items-center">
+            <label class="me-2">Ordenar por:</label>
+            <select class="form-select me-2" [(ngModel)]="sortField" (change)="sortItems()">
+                <option value="title">Título</option>
+                <option value="genre">Género</option>
+                <option value="releaseYear">Año</option>
+            </select>
+            <button class="btn btn-secondary" (click)="toggleSortOrder()">Orden: {{ sortOrder }}</button>
+        </div>
+    </div>
+  
+    <!-- Botón para abrir el modal de creación/edición -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-6 text-center">
+            <button class="btn btn-primary" (click)="openModal()">Agregar nueva película</button>
+        </div>
+    </div>
+
+    <div class="row justify-content-center mb-4">
+      <div class="col-md-6 d-flex justify-content-center gap-2">
+        <button class="btn btn-success" (click)="generarPDF()">Generar PDF</button>
+        <button class="btn btn-success" (click)="generarExcel()">Generar XLSX</button>
+        <button class="btn btn-success" (click)="generarCSV()">Generar CSV</button>
+      </div>
+    </div>
+      
+
+    <!-- Lista de películas -->
+    <table class="table table-hover table-responsive-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Título</th>
+                <th>Género</th>
+                <th>Director</th>
+                <th>Año</th>
+                <th>Descripción</th>
+                <th>Imagen</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let movie of filteredItems">
+                <td>{{ movie.title }}</td>
+                <td>{{ movie.genre }}</td>
+                <td>{{ movie.director }}</td>
+                <td>{{ movie.releaseYear }}</td>
+                <td class="text-truncate" style="max-width: 150px;">{{ movie.description }}</td>
+                <td>
+                    <img *ngIf="movie.imageUrl" [src]="movie.imageUrl" alt="{{ movie.title }}" class="img-thumbnail" style="width: 70px; height: auto;">
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-primary mb-1" (click)="editItem(movie._id)">Editar</button>
+                    <button class="btn btn-sm btn-danger" (click)="deleteItem(movie._id)">Eliminar</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+  
+    <!-- Modal para crear/editar película -->
+    <div class="modal fade" id="movieModal" tabindex="-1" aria-labelledby="movieModalLabel" aria-hidden="true" #movieModal>
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="movieModalLabel">{{ currentItem._id ? 'Editar Película' : 'Agregar Película' }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <form (ngSubmit)="currentItem._id ? updateItem(currentItem._id, currentItem) : createItem(currentItem)" #movieForm="ngForm">
+                        <div class="form-group mb-3">
+                            <label for="title">Título:</label>
+                            <input type="text" class="form-control" [(ngModel)]="currentItem.title" name="title" required>
+                            <div *ngIf="movieForm.submitted && !currentItem.title" class="text-danger">El título es obligatorio.</div>
+                        </div>
+  
+                        <div class="form-group mb-3">
+                            <label for="genre">Género:</label>
+                            <input type="text" class="form-control" [(ngModel)]="currentItem.genre" name="genre">
+                        </div>
+  
+                        <div class="form-group mb-3">
+                            <label for="director">Director:</label>
+                            <input type="text" class="form-control" [(ngModel)]="currentItem.director" name="director">
+                        </div>
+  
+                        <div class="form-group mb-3">
+                            <label for="releaseYear">Año de Estreno:</label>
+                            <input type="number" class="form-control" [(ngModel)]="currentItem.releaseYear" name="releaseYear">
+                        </div>
+  
+                        <div class="form-group mb-3">
+                            <label for="description">Descripción:</label>
+                            <textarea class="form-control" [(ngModel)]="currentItem.description" name="description"></textarea>
+                        </div>
+  
+                        <div class="form-group mb-3">
+                            <label for="imageUrl">Imagen:</label>
+                            <input type="file" class="form-control" (change)="onFileSelected($event)">
+                        </div>
+  
+                        <button type="submit" class="btn btn-primary">{{ currentItem._id ? 'Actualizar' : 'Crear' }}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+  
